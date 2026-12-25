@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#123b35">
+<link rel="manifest" href="manifest.json">
+<title>مدیریت طوبی</title>
+<style>
+:root{--green:#123b35;--gold:#c7a45b;--bg:#f4f6f5;--card:#fff;--text:#1e2926;--muted:#6d7975;--line:#e4e9e6;--red:#a43b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-size:14px}
+header{background:linear-gradient(135deg,#123b35,#1e5148);color:#fff;padding:22px 16px 18px;border-bottom:4px solid var(--gold)}
+header h1{font-size:22px;margin:0 0 6px}header p{margin:0;color:#dce8e3;font-size:12px}
+.wrap{max-width:900px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;color:var(--green);font-weight:bold}
+nav button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #18352b08}
+.kpi small{display:block;color:var(--muted);margin-bottom:8px}.kpi strong{font-size:20px;color:var(--green)}
+h2{font-size:17px;margin:4px 0 13px;color:var(--green)}h3{font-size:14px;margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8e0dc;border-radius:10px;background:#fff;font:inherit;color:var(--text);min-height:44px}
+input.money,input.numeric{text-align:left;direction:ltr;unicode-bidi:plaintext}
+textarea{min-height:65px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:bold;width:100%;margin-top:13px}
+button.secondary{background:#edf3f0;color:var(--green);border:1px solid #dce7e1;border-radius:10px;padding:10px 13px;font:inherit}
+button.danger{background:#fff0ef;color:var(--red);border:1px solid #f1d2cf;border-radius:10px;padding:9px 12px;font:inherit}
+.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.notice{background:#fff8e9;border:1px solid #f0dfb8;padding:11px;border-radius:10px;color:#765a20;font-size:12px;line-height:1.8;margin-bottom:12px}
+.success{background:#edf7f0;color:#285d3a;padding:10px;border-radius:9px;margin-top:10px;display:none}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:normal}
+.tablewrap{overflow:auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-block;background:#edf3f0;color:var(--green);padding:4px 8px;border-radius:20px;font-size:11px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<header><h1>سامانه مدیریت پارکینگ طوبی</h1><p>مدیریت ساده درآمد، هزینه و اشتراک‌ها</p></header>
+<div class="wrap">
+<nav id="tabs">
+<button class="active" data-page="home">داشبورد</button><button data-page="daily">ثبت درآمد روزانه</button><button data-page="expense">ثبت هزینه</button><button data-page="subs">اشتراک‌ها</button><button data-page="reports">گزارش‌ها</button><button data-page="backup">پشتیبان‌گیری</button>
+</nav>
+<section id="home" class="page active">
+<div class="notice">اطلاعات این نسخه روی همین مرورگر و گوشی ذخیره می‌شود. برای جلوگیری از ازدست‌رفتن اطلاعات، مرتب از بخش «پشتیبان‌گیری» خروجی بگیر. اتصال خودکار به سامانه اشتراک فعلی در مرحله بعد انجام می‌شود.</div>
+<div class="grid">
+<div class="card kpi"><small>درآمد امروز</small><strong id="kToday">۰</strong></div><div class="card kpi"><small>درآمد ماه جاری</small><strong id="kMonth">۰</strong></div><div class="card kpi"><small>هزینه ماه جاری</small><strong id="kCost">۰</strong></div><div class="card kpi"><small>خالص ماه جاری*</small><strong id="kNet">۰</strong></div>
+</div>
+<div class="panel"><h2>خلاصه امروز</h2><div id="todaySummary" class="muted">هنوز اطلاعاتی ثبت نشده است.</div></div>
+<div class="panel"><h2>تنظیمات پایه فعلی</h2>
+<div class="row"><div><label>حقوق هر کارگر (تومان)</label><input id="wage" class="money" type="text" inputmode="numeric" value="10000000"></div><div><label>تعداد کارگر</label><input id="workers" class="numeric" type="text" inputmode="numeric" value="3"></div></div>
+<div class="row"><div><label>دستمزد مدیریتی ماهانه (تومان)</label><input id="managerPay" class="money" type="text" inputmode="numeric" value="20000000"></div><div><label>اجاره فرضی ماهانه (تومان)</label><input id="rent" class="money" type="text" inputmode="numeric" value="160000000"></div></div>
+<button class="secondary" onclick="saveSettings()">ذخیره تنظیمات</button>
+<p class="muted">* خالص فعلاً برابر درآمد ثبت‌شده منهای هزینه‌های ثبت‌شده است. حقوق، دستمزد مدیریت و اجاره فقط وقتی در هزینه‌ها ثبت شوند وارد محاسبه می‌شوند؛ اجاره دوره آزمایشی به‌صورت پرداخت واقعی ثبت نمی‌شود.</p>
+</div>
+</section>
+<section id="daily" class="page">
+<div class="panel"><h2>ثبت درآمد قبض‌های روزانه</h2>
+<div class="row"><div><label>تاریخ</label><input id="dDate" type="date"></div><div><label>شماره دفترچه</label><input id="book" placeholder="مثلاً B001"></div></div>
+<div class="row"><div><label>تعداد قبض مصرف‌شده</label><input id="tickets" class="numeric" type="text" inputmode="numeric" placeholder="مثلاً ۴۵"></div><div><label>تعداد قبض باطل / جامانده</label><input id="voids" class="numeric" type="text" inputmode="numeric" value="0"></div></div>
+<div class="row"><div><label>مبلغ نقدی (تومان)</label><input id="cash" class="money" type="text" inputmode="numeric" value="0" placeholder="مبلغ نقدی"></div><div><label>مبلغ کارت‌خوان (تومان)</label><input id="pos" class="money" type="text" inputmode="numeric" value="0" placeholder="مبلغ کارت‌خوان"></div></div>
+<label>توضیحات (اختیاری)</label><textarea id="dNote" placeholder="مثلاً دفترچه در این روز تمام شد"></textarea>
+<div class="muted" id="dailyTotal">جمع درآمد: ۰ تومان</div>
+<button class="primary" onclick="saveDaily()">ذخیره درآمد روز</button><div class="success" id="dailyOk">اطلاعات روزانه ذخیره شد.</div>
+</div><div class="panel"><h2>آخرین ثبت‌های روزانه</h2><div class="tablewrap" id="dailyTable"></div></div>
+</section>
+<section id="expense" class="page">
+<div class="panel"><h2>ثبت هزینه یا پرداخت</h2>
+<div class="row"><div><label>تاریخ</label><input id="eDate" type="date"></div><div><label>دسته هزینه</label><select id="eCategory"><option>حقوق کارگران</option><option>دستمزد مدیریت</option><option>تبلیغات</option><option>تجهیزات و راه‌اندازی</option><option>تعمیرات و نگهداری</option><option>برق و خدمات</option><option>اجاره</option><option>سایر</option></select></div></div>
+<div class="row"><div><label>مبلغ (تومان)</label><input id="eAmount" class="money" type="text" inputmode="numeric"></div><div><label>پرداخت از</label><select id="eSource"><option>صندوق پارکینگ</option><option>پول شخصی</option><option>کارت‌خوان / حساب</option></select></div></div>
+<div class="row"><div><label>وضعیت</label><select id="eStatus"><option>پرداخت شده</option><option>پرداخت نشده / تعهد</option></select></div><div><label>شرح هزینه</label><input id="eDesc" placeholder="مثلاً خرید لامپ"></div></div>
+<button class="primary" onclick="saveExpense()">ثبت هزینه</button><div class="success" id="expenseOk">هزینه ثبت شد.</div>
+</div><div class="panel"><h2>آخرین هزینه‌ها</h2><div class="tablewrap" id="expenseTable"></div></div>
+</section>
+<section id="subs" class="page">
+<div class="panel"><h2>ثبت دریافت اشتراک</h2><div class="notice">در نسخه فعلی این قسمت برای ثبت موقت دریافت‌های اشتراک است. هنوز به سامانه QR فعلی متصل نیست؛ پس از بررسی ساختار داده‌های سامانه اصلی، اتصال را بدون دست‌کاری هسته آن انجام می‌دهیم.</div>
+<div class="row"><div><label>تاریخ دریافت</label><input id="sDate" type="date"></div><div><label>مبلغ دریافتی (تومان)</label><input id="sAmount" class="money" type="text" inputmode="numeric"></div></div>
+<div class="row"><div><label>نام مشتری</label><input id="sName"></div><div><label>شماره پلاک</label><input id="sPlate"></div></div>
+<div class="row"><div><label>شروع اعتبار</label><input id="sStart" type="date"></div><div><label>پایان اعتبار</label><input id="sEnd" type="date"></div></div>
+<button class="primary" onclick="saveSub()">ثبت دریافت اشتراک</button><div class="success" id="subOk">اشتراک ثبت شد.</div>
+</div><div class="panel"><h2>آخرین اشتراک‌های ثبت‌شده</h2><div class="tablewrap" id="subTable"></div></div>
+</section>
+<section id="reports" class="page"><div class="panel"><h2>گزارش ماهانه</h2><label>انتخاب ماه</label><input id="reportMonth" type="month">
+<div class="grid" style="margin-top:12px"><div class="card kpi"><small>درآمد قبض‌ها</small><strong id="rTickets">۰</strong></div><div class="card kpi"><small>درآمد اشتراک</small><strong id="rSubs">۰</strong></div><div class="card kpi"><small>کل درآمد</small><strong id="rIncome">۰</strong></div><div class="card kpi"><small>هزینه پرداخت‌شده</small><strong id="rExpenses">۰</strong></div></div>
+<div class="card"><small>مانده پس از هزینه‌های پرداخت‌شده</small><h2 id="rNet">۰ تومان</h2><small class="muted">تعهدات پرداخت‌نشده جداگانه نمایش داده می‌شوند.</small></div><div id="rDetails" class="muted"></div></div></section>
+<section id="backup" class="page"><div class="panel"><h2>پشتیبان‌گیری و بازیابی</h2><div class="notice">اطلاعات در حافظه همین مرورگر ذخیره می‌شود و با پاک‌کردن داده‌های مرورگر ممکن است از بین برود. فایل پشتیبان را در جای امن نگه دار.</div>
+<button class="primary" onclick="exportBackup()">دریافت فایل پشتیبان</button><label>بازیابی از فایل پشتیبان</label><input type="file" id="restoreFile" accept=".json,application/json"><button class="secondary" onclick="restoreBackup()">بازیابی اطلاعات از فایل</button>
+<hr><button class="danger" onclick="clearAll()">حذف همه اطلاعات این گوشی</button><p class="muted">حذف اطلاعات برگشت‌پذیر نیست؛ قبل از آن حتماً فایل پشتیبان بگیر.</p></div></section>
+<footer>سامانه مدیریتی طوبی — نسخه آزمایشی اصلاح‌شده</footer>
+</div>
+<script>
+const DB='tooba_manager_v1', STORE='records', SETTINGS='settings';let db;const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(Number(n)||0));
+const today=()=>new Date().toISOString().slice(0,10),monthNow=()=>today().slice(0,7);
+function toLatin(v){return String(v??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬،,]/g,'').replace(/[٫]/g,'.').replace(/[^\d.-]/g,'')}
+function money(id){const v=toLatin($(id).value);const n=Number(v);return Number.isFinite(n)?n:0}
+function openDB(){return new Promise((resolve,reject)=>{let q=indexedDB.open(DB,1);q.onupgradeneeded=()=>{let d=q.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains(SETTINGS))d.createObjectStore(SETTINGS,{keyPath:'key'});};q.onsuccess=()=>{db=q.result;resolve(db)};q.onerror=()=>reject(q.error)})}
+function all(){return new Promise((res,rej)=>{let q=db.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function add(obj){return new Promise((res,rej)=>{let q=db.transaction(STORE,'readwrite').objectStore(STORE).add(obj);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function getSettings(){return new Promise(res=>{let q=db.transaction(SETTINGS).objectStore(SETTINGS).get('main');q.onsuccess=()=>res(q.result?.value||{})})}
+function putSettings(value){return new Promise((res,rej)=>{let q=db.transaction(SETTINGS,'readwrite').objectStore(SETTINGS).put({key:'main',value});q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+function msg(id){$(id).style.display='block';setTimeout(()=>$(id).style.display='none',2500)}
+function setDates(){['dDate','eDate','sDate','sStart'].forEach(x=>$(x).value=today());$('reportMonth').value=monthNow()}
+function sum(a,fn){return a.reduce((s,x)=>s+fn(x),0)}
+async function saveDaily(){let date=$('dDate').value;if(!date)return alert('تاریخ را وارد کن');let obj={type:'daily',date,book:$('book').value.trim(),tickets:money('tickets'),voids:money('voids'),cash:money('cash'),pos:money('pos'),note:$('dNote').value.trim(),created:new Date().toISOString()};if(!obj.book)return alert('شماره دفترچه را وارد کن');if(obj.tickets<0||obj.cash<0||obj.pos<0)return alert('مقادیر نامعتبر است');await add(obj);['book','tickets','voids','cash','pos','dNote'].forEach(x=>$(x).value='');$('voids').value='0';$('cash').value='0';$('pos').value='0';msg('dailyOk');await render()}
+async function saveExpense(){let amount=money('eAmount');if(!amount)return alert('مبلغ هزینه را وارد کن');await add({type:'expense',date:$('eDate').value||today(),category:$('eCategory').value,amount,source:$('eSource').value,status:$('eStatus').value,desc:$('eDesc').value.trim(),created:new Date().toISOString()});$('eAmount').value='';$('eDesc').value='';msg('expenseOk');await render()}
+async function saveSub(){let amount=money('sAmount');if(!amount||!$('sName').value.trim())return alert('نام مشتری و مبلغ دریافتی را وارد کن');await add({type:'sub',date:$('sDate').value||today(),amount,name:$('sName').value.trim(),plate:$('sPlate').value.trim(),start:$('sStart').value,end:$('sEnd').value,created:new Date().toISOString()});['sAmount','sName','sPlate','sEnd'].forEach(x=>$(x).value='');msg('subOk');await render()}
+function table(rows,cols){if(!rows.length)return '<p class="muted">هنوز موردی ثبت نشده است.</p>';return '<table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[1](r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+async function render(){let a=await all(),t=today(),m=monthNow();let ds=a.filter(x=>x.type==='daily'),ss=a.filter(x=>x.type==='sub'),es=a.filter(x=>x.type==='expense');let dayInc=sum(ds.filter(x=>x.date===t),x=>x.cash+x.pos)+sum(ss.filter(x=>x.date===t),x=>x.amount);let monthInc=sum(ds.filter(x=>x.date?.startsWith(m)),x=>x.cash+x.pos)+sum(ss.filter(x=>x.date?.startsWith(m)),x=>x.amount);let monthCost=sum(es.filter(x=>x.date?.startsWith(m)&&x.status==='پرداخت شده'),x=>x.amount);
+$('kToday').textContent=fmt(dayInc);$('kMonth').textContent=fmt(monthInc);$('kCost').textContent=fmt(monthCost);$('kNet').textContent=fmt(monthInc-monthCost);
+let td=ds.filter(x=>x.date===t);$('todaySummary').innerHTML=td.length?`تعداد قبض ثبت‌شده: <b>${fmt(sum(td,x=>x.tickets))}</b> — نقدی: <b>${fmt(sum(td,x=>x.cash))}</b> — کارت‌خوان: <b>${fmt(sum(td,x=>x.pos))}</b>`:'هنوز درآمد قبضی برای امروز ثبت نشده است.';
+$('dailyTable').innerHTML=table(ds.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,12),[['تاریخ',x=>x.date],['دفترچه',x=>x.book||'—'],['تعداد قبض',x=>fmt(x.tickets)],['نقدی',x=>fmt(x.cash)],['کارت‌خوان',x=>fmt(x.pos)]]);
+$('expenseTable').innerHTML=table(es.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,12),[['تاریخ',x=>x.date],['دسته',x=>x.category],['شرح',x=>x.desc||'—'],['مبلغ',x=>fmt(x.amount)],['وضعیت',x=>x.status]]);
+$('subTable').innerHTML=table(ss.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,12),[['تاریخ',x=>x.date],['مشتری',x=>x.name],['پلاک',x=>x.plate||'—'],['مبلغ',x=>fmt(x.amount)],['اعتبار تا',x=>x.end||'—']]);await renderReport()}
+async function renderReport(){let a=await all(),m=$('reportMonth').value||monthNow(),ds=a.filter(x=>x.type==='daily'&&x.date?.startsWith(m)),ss=a.filter(x=>x.type==='sub'&&x.date?.startsWith(m)),es=a.filter(x=>x.type==='expense'&&x.date?.startsWith(m));let d=sum(ds,x=>x.cash+x.pos),s=sum(ss,x=>x.amount),e=sum(es.filter(x=>x.status==='پرداخت شده'),x=>x.amount),pending=sum(es.filter(x=>x.status!=='پرداخت شده'),x=>x.amount);$('rTickets').textContent=fmt(d);$('rSubs').textContent=fmt(s);$('rIncome').textContent=fmt(d+s);$('rExpenses').textContent=fmt(e);$('rNet').textContent=fmt(d+s-e)+' تومان';$('rDetails').innerHTML=`تعداد روزهای ثبت درآمد: ${fmt(ds.length)}<br>تعداد قبض‌ها: ${fmt(sum(ds,x=>x.tickets))}<br>مجموع قبض باطل/جامانده: ${fmt(sum(ds,x=>x.voids))}<br>تعهدات پرداخت‌نشده: ${fmt(pending)} تومان`}
+async function saveSettings(){await putSettings({wage:money('wage'),workers:money('workers'),managerPay:money('managerPay'),rent:money('rent')});alert('تنظیمات ذخیره شد.')}
+async function exportBackup(){let a=await all(),settings=await getSettings();let blob=new Blob([JSON.stringify({app:'ToobaManager',version:1,exported:new Date().toISOString(),records:a,settings},null,2)],{type:'application/json'});let u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='tooba-backup-'+today()+'.json';link.click();URL.revokeObjectURL(u)}
+async function restoreBackup(){let f=$('restoreFile').files[0];if(!f)return alert('ابتدا فایل پشتیبان را انتخاب کن');if(!confirm('اطلاعات فعلی با اطلاعات فایل جایگزین شود؟'))return;try{let data=JSON.parse(await f.text());if(data.app!=='ToobaManager'||!Array.isArray(data.records))throw Error();await new Promise((res,rej)=>{let tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE);st.clear();data.records.forEach(x=>{let y={...x};delete y.id;st.add(y)});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});await putSettings(data.settings||{});alert('بازیابی انجام شد');await render()}catch(e){alert('فایل پشتیبان معتبر نیست')}}
+async function clearAll(){if(!confirm('همه اطلاعات ذخیره‌شده در این گوشی حذف شود؟'))return;await new Promise((res,rej)=>{let tx=db.transaction([STORE,SETTINGS],'readwrite');tx.objectStore(STORE).clear();tx.objectStore(SETTINGS).clear();tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});await render();alert('اطلاعات حذف شد')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');if(b.dataset.page==='reports')renderReport()});
+['cash','pos'].forEach(id=>$(id).addEventListener('input',()=>$('dailyTotal').textContent='جمع درآمد: '+fmt(money('cash')+money('pos'))+' تومان'));
+$('reportMonth').addEventListener('change',renderReport);
+(async()=>{await openDB();setDates();let s=await getSettings();if(s.wage!==undefined)$('wage').value=s.wage;if(s.workers!==undefined)$('workers').value=s.workers;if(s.managerPay!==undefined)$('managerPay').value=s.managerPay;if(s.rent!==undefined)$('rent').value=s.rent;await render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+</script>
+</body></html>
